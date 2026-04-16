@@ -1,126 +1,184 @@
 {% load static %}
 <style>
-    header {
+    /* ---- HEADER ---- */
+    .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border-bottom: 1px solid #e8eaf0;
+        box-shadow: 0 2px 16px rgba(15, 23, 42, 0.06);
+        transition: box-shadow 0.3s ease;
+    }
+    .header-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 36px;
+        height: 68px;
         display: flex;
         align-items: center;
-        padding: 20px 100px;
-        background-color: #ffffff;
+        gap: 36px;
     }
-    
     .logo {
-        font-size: 24px;
-        font-weight: bold;
-        margin-right: 30px;
+        font-size: 20px;
+        font-weight: 900;
+        letter-spacing: -0.5px;
+        text-decoration: none;
+        color: #6366f1;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: opacity 0.2s;
     }
+    .logo:hover { opacity: 0.85; }
     
-    nav {
-        flex: 1;
-    }
-    
+    nav { flex: 1; }
     nav ul {
         display: flex;
         list-style: none;
+        gap: 2px;
+        align-items: center;
     }
-    
-    nav ul li {
-        margin-right: 15px;
-    }
-    
     nav ul li a {
-        color: #000000;
+        display: block;
+        padding: 8px 13px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
         text-decoration: none;
         text-transform: uppercase;
-        font-size: 14px;
-        cursor: pointer;
+        letter-spacing: 0.06em;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+        position: relative;
     }
-    
+    nav ul li a:hover {
+        color: #6366f1;
+        background: rgba(99, 102, 241, 0.09);
+    }
+    /* Active state: the link for current page */
+    nav ul li a.active {
+        color: #6366f1;
+        background: rgba(99, 102, 241, 0.1);
+        font-weight: 700;
+    }
+    nav ul li a.active::after {
+        content: '';
+        display: block;
+        position: absolute;
+        bottom: -2px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 20px;
+        height: 2.5px;
+        background: #6366f1;
+        border-radius: 2px;
+    }
+
+    /* Owner special pill — same hover logic, just a different base resting style */
+    .nav-owner {
+        font-weight: 600;
+    }
+
+    /* ---------- Header Icons ---------- */
     .header-right {
         display: flex;
         align-items: center;
+        gap: 4px;
+        flex-shrink: 0;
     }
-    
-    .header-right i {
-        margin-left: 20px;
-        font-size: 18px;
-        cursor: pointer;
-        color: #000000;
-    }
-    
-    /* Hero section */
-    .hero {
+    .header-icon {
+        position: relative;
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        padding: 80px 100px;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: transparent;
+        transition: all 0.2s ease;
+        text-decoration: none;
     }
-    
-    .hero-content {
-        max-width: 500px;
+    .header-icon:hover {
+        background: rgba(99, 102, 241, 0.1);
+        transform: translateY(-2px);
     }
-    
-    .hero-content h1 {
-        font-size: 36px;
-        margin-bottom: 20px;
-        line-height: 1.2;
-        color:  rgb(7, 108, 236);}
-    
-    .hero-content p {
-        font-size: 16px;
-        color: #666666;
-        margin-bottom: 30px;
+    .header-icon img {
+        width: 18px;
+        height: 18px;
+        filter: invert(37%) sepia(9%) saturate(500%) hue-rotate(200deg);
+        transition: filter 0.2s;
     }
-    
-    .hero-image img {
-        max-width: 300px;
+    .header-icon:hover img {
+        filter: invert(41%) sepia(78%) saturate(1000%) hue-rotate(215deg);
     }
-    
-    /* Search form */
-    .search-container {
-        margin-top: 20px;
-        display: flex;
-    }
-    
-    .search-input {
-        flex: 1;
-        padding: 12px 15px;
-        border-radius: 10px;
-        border: 1px solid #cccccc;
-        background-color: #ffffff;
-        color: #000000;
-        margin-right: 10px;
-    }
-    
-    .search-button {
-        padding: 12px 25px;
-        border-radius: 10px;
-        border: none;
-        background-color: #3a3a3a;
-        color: #ffffff;
-        cursor: pointer;
+
+    @media (max-width: 768px) {
+        nav { display: none; }
+        .header-inner { padding: 0 20px; }
     }
 </style>
-<header>
-    <div class="logo" id="na" onclick="na()" style="color='white'">M</div>
-    <nav>
-        <ul>
-            <li><a href="/"  class="fa">HOME</a></li>
-            <li><a href="/details/"  class="fa">Product</a></li>    
-            <li><a href="{% url 'home' %}#abt" class="fa">About Us</a></li>
-            <li><a href="/map"  class="fa">Map</a></li>
+
+<header class="site-header">
+    <div class="header-inner">
+        <a href="/" class="logo">🏥 MedShop</a>
+
+        <nav>
+            <ul>
+                <li>
+                    <a href="/" {% if request.path == '/' %}class="active"{% endif %}>Home</a>
+                </li>
+                <li>
+                    <a href="/details/" {% if '/details/' in request.path %}class="active"{% endif %}>Products</a>
+                </li>
+                <li>
+                    <a href="{% url 'home' %}#abt">About</a>
+                </li>
+                <li>
+                    <a href="/map/" {% if '/map/' in request.path %}class="active"{% endif %}>Map</a>
+                </li>
+                {% if user.is_authenticated %}
+                <li>
+                    <a href="{% url 'dashboard' %}" {% if '/dashboard/' in request.path %}class="active"{% endif %}>Dashboard</a>
+                </li>
+                <li>
+                    <a href="{% url 'logout' %}">Log Out</a>
+                </li>
+                {% if user.is_superuser %}
+                <li>
+                    <a href="{% url 'owner_dashboard' %}" class="nav-owner {% if '/owner/' in request.path %}active{% endif %}">⚙ Owner</a>
+                </li>
+                {% endif %}
+                {% else %}
+                <li>
+                    <a href="{% url 'login' %}" {% if '/login/' in request.path %}class="active"{% endif %}>Sign In</a>
+                </li>
+                <li>
+                    <a href="{% url 'register' %}" {% if '/register/' in request.path %}class="active"{% endif %}>Sign Up</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <div class="header-right">
+            <a href="{% url 'cart_summary' %}" class="header-icon {% if '/cart/' in request.path %}active-icon{% endif %}" title="Cart">
+                <img src="{% static 'img/icon-cart.svg' %}" alt="Cart">
+            </a>
+            <a href="{% url 'map' %}" class="header-icon" title="Track">
+                <img src="{% static 'img/icon-track.svg' %}" alt="Track">
+            </a>
             {% if user.is_authenticated %}
-            <li ><a href="{% url 'logout' %} " class="fa">Log Out</a></li>
-            <li ><a href="{% url 'Dhasboard'} " class="fa">Dhasboard</a></li>
+            <a href="{% url 'dashboard' %}" class="header-icon" title="Profile">
+                <img src="{% static 'img/icon-profile.svg' %}" alt="Profile">
+            </a>
             {% else %}
-            <li ><a href="{% url 'login' %} " class="fa">Sign In</a></li>
-            <li ><a href="{% url 'register' %} " class="fa">Sign Up</a></li>     
-            {% endif %}  
-        </ul>
-    </nav><hr>
-    
-    <div class="header-right">
-        <i class="fa fa-search"></i>
-        <i class="fa fa-shopping-cart"></i>
-        <i class="fa fa-user"></i>
+            <a href="{% url 'login' %}" class="header-icon" title="Login">
+                <img src="{% static 'img/icon-profile.svg' %}" alt="Login">
+            </a>
+            {% endif %}
+        </div>
     </div>
 </header>
-<hr>

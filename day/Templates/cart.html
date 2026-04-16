@@ -1,12 +1,256 @@
-<h3>Your Cart Items</h3>
-{% if cart %}
-  <ul id="cart-items-list">
-    {% for item in cart %}
-      <li>
-        <strong>{{ item.product.name }}</strong> — ₹{{ item.product.price }} × {{ item.quantity }}
-      </li>
-    {% endfor %}
-  </ul>
-{% else %}
-  <p>No items in cart.</p>
-{% endif %}
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    .cart-page {
+        max-width: 1140px;
+        margin: 48px auto;
+        padding: 0 32px;
+        animation: slideUp 0.5s ease both;
+    }
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+    .cart-heading {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: #0f172a;
+        letter-spacing: -1px;
+        margin-bottom: 36px;
+    }
+    .cart-heading span {
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .cart-layout {
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 28px;
+        align-items: start;
+    }
+    @media (max-width: 900px) {
+        .cart-layout { grid-template-columns: 1fr; }
+    }
+    /* Items */
+    .cart-items-list { display: flex; flex-direction: column; gap: 16px; }
+    .cart-item {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        background: white;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+        border: 1px solid #f1f5f9;
+        transition: all 0.3s ease;
+        animation: fadeItem 0.4s ease both;
+    }
+    @keyframes fadeItem {
+        from { opacity: 0; transform: translateX(-15px); }
+        to   { opacity: 1; transform: translateX(0); }
+    }
+    .cart-item:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .cart-item img {
+        width: 80px; height: 80px;
+        object-fit: cover;
+        border-radius: 14px;
+        border: 2px solid #f1f5f9;
+        flex-shrink: 0;
+        transition: transform 0.3s;
+    }
+    .cart-item:hover img { transform: scale(1.05); }
+    .item-info { flex: 1; }
+    .item-name { font-weight: 700; font-size: 16px; color: #0f172a; margin-bottom: 4px; }
+    .item-desc { color: #94a3b8; font-size: 13px; margin-bottom: 14px; }
+    .item-controls { display: flex; align-items: center; gap: 10px; }
+    .qty-inp {
+        width: 58px;
+        padding: 8px 10px;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 10px;
+        font-size: 14px;
+        font-family: 'Inter', sans-serif;
+        font-weight: 600;
+        text-align: center;
+        outline: none;
+        transition: border-color 0.2s;
+    }
+    .qty-inp:focus { border-color: #6366f1; }
+    .btn-update, .btn-remove {
+        padding: 8px 16px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 600;
+        font-family: 'Inter', sans-serif;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+    .btn-update { background: #eff6ff; color: #3b82f6; }
+    .btn-update:hover { background: #3b82f6; color: white; transform: translateY(-1px); }
+    .btn-remove { background: #fef2f2; color: #ef4444; }
+    .btn-remove:hover { background: #ef4444; color: white; transform: translateY(-1px); }
+    .item-price { text-align: right; flex-shrink: 0; }
+    .item-total { font-size: 18px; font-weight: 800; color: #6366f1; }
+    .item-unit  { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+
+    /* Summary */
+    .cart-summary {
+        background: white;
+        border-radius: 24px;
+        padding: 32px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        border: 1px solid rgba(99,102,241,0.08);
+        position: sticky;
+        top: 88px;
+    }
+    .summary-title { font-size: 1.3rem; font-weight: 800; color: #0f172a; margin-bottom: 24px; }
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 14px;
+        font-size: 14px;
+        color: #64748b;
+    }
+    .summary-row.total {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        border-top: 1px solid #f1f5f9;
+        padding-top: 16px;
+        margin-top: 8px;
+    }
+    .summary-row.total span:last-child { color: #6366f1; }
+    .btn-checkout {
+        display: block;
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 700;
+        font-family: 'Inter', sans-serif;
+        cursor: pointer;
+        margin-top: 24px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 16px rgba(99,102,241,0.35);
+        text-align: center;
+        text-decoration: none;
+    }
+    .btn-checkout:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(99,102,241,0.45);
+    }
+    /* Empty */
+    .cart-empty {
+        text-align: center;
+        padding: 80px 40px;
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.05);
+    }
+    .cart-empty-icon { font-size: 64px; margin-bottom: 20px; animation: bounce 1.5s infinite; }
+    @keyframes bounce {
+        0%,100% { transform: translateY(0); }
+        50%      { transform: translateY(-12px); }
+    }
+    .cart-empty h2 { font-weight: 800; font-size: 1.6rem; color: #0f172a; margin-bottom: 10px; }
+    .cart-empty p  { color: #94a3b8; font-size: 14px; }
+    .btn-shop {
+        display: inline-block;
+        margin-top: 24px;
+        padding: 14px 32px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: white;
+        border-radius: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s;
+        box-shadow: 0 4px 14px rgba(99,102,241,0.3);
+    }
+    .btn-shop:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(99,102,241,0.4); }
+</style>
+
+<div class="cart-page">
+    <h1 class="cart-heading">Shopping <span>Cart</span></h1>
+
+    {% if cart_items %}
+    <div class="cart-layout">
+        <div class="cart-items-list">
+            {% for item in cart_items %}
+            <div class="cart-item">
+                <img src="{% if item.product.img_url %}{% static item.product.img_url %}{% else %}https://via.placeholder.com/80{% endif %}"
+                     alt="{{ item.product.title }}">
+                <div class="item-info">
+                    <div class="item-name">{{ item.product.title }}</div>
+                    <div class="item-desc">Premium Quality Medical Product</div>
+                    <div class="item-controls">
+                        <input type="number" class="qty-inp" value="{{ item.quantity }}" min="1"
+                               data-index="{{ item.product.id }}">
+                        <button class="btn-update" data-index="{{ item.product.id }}">Update</button>
+                        <button class="btn-remove" data-index="{{ item.product.id }}">Remove</button>
+                    </div>
+                </div>
+                <div class="item-price">
+                    <div class="item-total">₹{{ item.total_price }}</div>
+                    <div class="item-unit">₹{{ item.price }} each</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="cart-summary">
+            <div class="summary-title">Order Summary</div>
+            <div class="summary-row"><span>Subtotal</span><span id="subtotal">₹{{ total }}</span></div>
+            <div class="summary-row"><span>Shipping</span><span>Calculated at checkout</span></div>
+            <div class="summary-row"><span>Tax</span><span>Included</span></div>
+            <div class="summary-row total"><span>Total</span><span id="grand-total">₹{{ total }}</span></div>
+            <a href="#" class="btn-checkout">Proceed to Checkout →</a>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <h2>Your cart is empty</h2>
+        <p>Looks like you haven't added anything yet.</p>
+        <a href="{% url 'one' %}" class="btn-shop">Browse Products</a>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+$(document).ready(function () {
+    // Stagger item animation
+    $('.cart-item').each(function(i){ $(this).css('animation-delay', (i * 80) + 'ms'); });
+
+    $('.btn-remove').click(function(e){
+        e.preventDefault();
+        var pid = $(this).data('index');
+        $.ajax({ type:'POST', url:'{% url "cart_delete" %}',
+            data:{ product_id:pid, action:'post', csrfmiddlewaretoken:'{{ csrf_token }}' },
+            success: function(){ location.reload(); },
+            error: function(){ alert("Error removing item."); }
+        });
+    });
+
+    $('.btn-update').click(function(e){
+        e.preventDefault();
+        var pid = $(this).data('index');
+        var qty = $('.qty-inp[data-index="'+pid+'"]').val();
+        $.ajax({ type:'POST', url:'{% url "cart_update" %}',
+            data:{ product_id:pid, product_qty:qty, action:'post', csrfmiddlewaretoken:'{{ csrf_token }}' },
+            success: function(){ location.reload(); },
+            error: function(){ alert("Error updating quantity."); }
+        });
+    });
+});
+</script>
+{% endblock %}

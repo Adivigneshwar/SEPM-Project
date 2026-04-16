@@ -48,3 +48,18 @@ class Login(forms.Form):
             user = authenticate(username=username, password=password)
             if user is None:
                raise forms.ValidationError("No user")
+
+from .models import Post, Cate
+
+class ProductForm(forms.ModelForm):
+    class Meta:
+        model = Post
+        fields = ['title', 'content', 'img_url', 'cate', 'price', 'inventory']
+        widgets = {
+            'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Product Title'}),
+            'content': forms.Textarea(attrs={'class': 'form-control', 'rows': 4, 'placeholder': 'Product Description'}),
+            'img_url': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'cate': forms.Select(attrs={'class': 'form-control'}),
+            'price': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Price'}),
+            'inventory': forms.NumberInput(attrs={'class': 'form-control', 'placeholder': 'Stock Quantity'}),
+        }

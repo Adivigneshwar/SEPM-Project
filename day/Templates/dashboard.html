@@ -3,335 +3,252 @@
 
 {% block content %}
 <style>
-    /* Container and layout */
-    .container {
+    .db-page {
         max-width: 1200px;
-        margin: 0 auto;
-        padding: 20px;
+        margin: 48px auto;
+        padding: 0 32px;
+        animation: slideUp 0.5s ease both;
     }
-    
-    .product-detail {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 40px;
-        margin-top: 40px;
-        animation: fadeIn 0.6s ease-out;
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(24px); }
+        to   { opacity: 1; transform: translateY(0); }
     }
-    
-    @keyframes fadeIn {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    
-    /* Product image */
-    .image-section {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-    }
-    
-    .product-image {
-        width: 100%;
-        height: 400px;
-        object-fit: contain;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        background: white;
-        padding: 20px;
-        transition: transform 0.3s ease;
-    }
-    
-    .product-image:hover {
-        transform: scale(1.02);
-    }
-    
-    /* Product information */
-    .product-info {
-        padding: 20px;
-    }
-    
-    .product-title {
-        font-size: 2.2rem;
-        color: #333;
-        margin-bottom: 1rem;
-        font-weight: 700;
-    }
-    
-    .product-price {
-        font-size: 1.8rem;
-        color: #4285f4;
-        margin-bottom: 1.5rem;
-        font-weight: bold;
-    }
-    
-    .product-description {
-        font-size: 1.1rem;
-        line-height: 1.6;
-        color: #555;
-        margin-bottom: 2rem;
-    }
-    
-    /* Product specifications */
-    .product-specs {
-        background: #f8f9fa;
-        padding: 20px;
-        border-radius: 8px;
-        margin-bottom: 2rem;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-    }
-    
-    .spec-item {
+    /* Welcome banner */
+    .welcome-banner {
+        background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%);
+        border-radius: 28px;
+        padding: 40px 48px;
+        color: white;
         display: flex;
         justify-content: space-between;
-        margin-bottom: 10px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid #e0e0e0;
-    }
-    
-    .spec-item:last-child {
-        border-bottom: none;
-        padding-bottom: 0;
-        margin-bottom: 0;
-    }
-    
-    .spec-label {
-        font-weight: 600;
-        color: #333;
-    }
-    
-    .spec-value {
-        color: #666;
-    }
-    
-    /* Buy section */
-    .buy-section {
-        display: flex;
-        gap: 20px;
         align-items: center;
-        margin-top: 1.5rem;
+        margin-bottom: 36px;
+        box-shadow: 0 10px 40px rgba(99,102,241,0.35);
+        overflow: hidden;
+        position: relative;
     }
-    
-    .quantity {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    
-    .quantity-btn {
-        background: #f0f0f0;
-        border: none;
-        width: 36px;
-        height: 36px;
+    .welcome-banner::after {
+        content: '';
+        position: absolute;
+        top: -50px; right: -50px;
+        width: 200px; height: 200px;
+        background: rgba(255,255,255,0.07);
         border-radius: 50%;
-        cursor: pointer;
-        font-size: 1.2rem;
-        transition: background 0.3s ease;
-        display: flex;
-        justify-content: center;
-        align-items: center;
     }
-    
-    .quantity-btn:hover {
-        background: #e0e0e0;
+    .welcome-banner::before {
+        content: '';
+        position: absolute;
+        bottom: -80px; right: 80px;
+        width: 250px; height: 250px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 50%;
     }
-    
-    .quantity-input {
-        width: 60px;
-        height: 36px;
-        text-align: center;
-        border: 1px solid #e0e0e0;
-        border-radius: 4px;
-        font-size: 1rem;
+    .welcome-text h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
     }
-    
-    .add-to-cart {
-        background-color: #4285f4;
-        color: white;
-        border: none;
-        padding: 12px 30px;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 1.1rem;
+    .welcome-text p { font-size: 15px; opacity: 0.8; }
+    .welcome-avatar {
+        font-size: 3.5rem;
+        filter: drop-shadow(0 4px 12px rgba(0,0,0,0.2));
+    }
+    /* Stats */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 36px;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 26px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        border: 1px solid rgba(99,102,241,0.08);
         transition: all 0.3s ease;
-        font-weight: 500;
+        animation: slideUp 0.5s ease both;
+        position: relative;
+        overflow: hidden;
     }
-    
-    .add-to-cart:hover {
-        background-color: #3367d6;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #6366f1, #8b5cf6);
     }
-    
-    /* Back link */
-    .back-link {
-        display: inline-block;
-        color: #4285f4;
-        text-decoration: none;
+    .stat-card:nth-child(1) { animation-delay: 0.05s; }
+    .stat-card:nth-child(2) { animation-delay: 0.10s; }
+    .stat-card:nth-child(3) { animation-delay: 0.15s; }
+    .stat-card:nth-child(4) { animation-delay: 0.20s; }
+    .stat-card:hover { transform: translateY(-5px); box-shadow: 0 14px 40px rgba(0,0,0,0.1); }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #94a3b8; margin-bottom: 12px; }
+    .stat-value { font-size: 2rem; font-weight: 800; color: #0f172a; }
+    /* Layout */
+    .db-layout {
+        display: grid;
+        grid-template-columns: 1fr 1.8fr;
+        gap: 24px;
+    }
+    @media (max-width: 900px) {
+        .db-layout { grid-template-columns: 1fr; }
+        .stats-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    /* Profile card */
+    .profile-card, .orders-card {
+        background: white;
+        border-radius: 24px;
+        padding: 28px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        border: 1px solid rgba(99,102,241,0.08);
+    }
+    .card-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #0f172a;
         margin-bottom: 20px;
-        font-size: 1.1rem;
-        transition: color 0.3s ease;
-        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
-    
-    .back-link:hover {
-        color: #3367d6;
+    .profile-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #f8fafc;
+        margin-bottom: 10px;
+        transition: background 0.2s;
     }
-    
-    /* Cart message */
-    #cart-message {
-        margin-top: 20px;
-        transition: all 0.3s ease;
+    .profile-item:hover { background: #f1f5f9; }
+    .pi-label { color: #64748b; font-size: 13px; }
+    .pi-value { font-weight: 700; font-size: 14px; color: #0f172a; }
+    /* Orders table */
+    .orders-table { width: 100%; border-collapse: collapse; }
+    .orders-table thead th {
+        padding: 12px 16px;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #94a3b8;
+        border-bottom: 1px solid #f1f5f9;
     }
-    
-    .success-message {
-        color: #2e7d32;
-        padding: 15px;
-        background-color: #e8f5e9;
-        border-radius: 6px;
-        border-left: 4px solid #2e7d32;
-        animation: slideIn 0.5s ease-out;
+    .orders-table tbody tr {
+        border-bottom: 1px solid #f8fafc;
+        transition: background 0.2s;
     }
-    
-    .error-message {
-        color: #c62828;
-        padding: 15px;
-        background-color: #ffebee;
-        border-radius: 6px;
-        border-left: 4px solid #c62828;
-        animation: slideIn 0.5s ease-out;
+    .orders-table tbody tr:hover { background: #fafbff; }
+    .orders-table td { padding: 14px 16px; font-size: 14px; }
+    .order-id { font-weight: 600; color: #0f172a; }
+    .order-date { color: #94a3b8; }
+    .order-amount { font-weight: 700; color: #6366f1; }
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
     }
-    
-    @keyframes slideIn {
-        from {
-            opacity: 0;
-            transform: translateY(-10px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    .status-Pending   { background: #fffbeb; color: #d97706; }
+    .status-Shipped   { background: #eff6ff; color: #3b82f6; }
+    .status-Delivered { background: #ecfdf5; color: #059669; }
+    .status-Cancelled { background: #fef2f2; color: #ef4444; }
+    .empty-orders { text-align: center; padding: 40px; color: #94a3b8; font-size: 14px; }
+    /* Quick action */
+    .quick-actions { display: flex; gap: 12px; margin-top: 20px; }
+    .qa-btn {
+        flex: 1;
+        padding: 12px;
+        border-radius: 12px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
     }
-    
-    /* Responsive styles */
-    @media (max-width: 768px) {
-        .product-detail {
-            grid-template-columns: 1fr;
-        }
-    
-        .product-image {
-            height: 300px;
-        }
-        
-        .buy-section {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-        
-        .quantity {
-            margin-bottom: 15px;
-        }
-    }
+    .qa-shop { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; box-shadow: 0 4px 12px rgba(99,102,241,0.3); }
+    .qa-shop:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(99,102,241,0.4); }
+    .qa-cart { background: #f1f5f9; color: #475569; }
+    .qa-cart:hover { background: #e2e8f0; }
 </style>
 
-<div class="container">
-    {% csrf_token %}
-    <a href="{% url 'product' %}" class="back-link">← Back to Products</a>
-    <div class="product-detail">
-        <div class="image-section">
-            <img src="{% static item.img_url %}" alt="{{item.title}}" class="product-image">
+<div class="db-page">
+    <!-- Welcome Banner -->
+    <div class="welcome-banner">
+        <div class="welcome-text">
+            <h1>Welcome back, {{ user.get_full_name|default:user.username }}! 👋</h1>
+            <p>Here's your account summary and recent activity.</p>
         </div>
-        <div class="product-info">
-            <h1 class="product-title">{{item.title}}</h1>
-            <div class="product-price">${{ item.price }}</div>
-            <p class="product-description" id="con">
-              <b>{{item.content}}</b>
-            </p>
-            <div class="product-specs">
-                <div class="spec-item">
-                    <span class="spec-label">Category</span>
-                    <span class="spec-value">{{ item.cate.name |slice:"2:-3"}}</span>
-                </div>
-                <div class="spec-item">
-                    <span class="spec-label">Amount</span>
-                    <span class="spec-value">{{item.content}}</span>
-                </div>
+        <div class="welcome-avatar">🏥</div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+        {% for stat in stats %}
+        <div class="stat-card">
+            <div class="stat-label">{{ stat.label }}</div>
+            <div class="stat-value">{{ stat.value }}</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="db-layout">
+        <!-- Profile -->
+        <div class="profile-card">
+            <div class="card-title">👤 Account Details</div>
+            <div class="profile-item">
+                <span class="pi-label">Name</span>
+                <span class="pi-value">{{ user.get_full_name|default:user.username }}</span>
             </div>
-            <h3>Product ID: {{item.id}}</h3>
-            
-            <div class="buy-section">
-                <div class="quantity">
-                    <button class="quantity-btn minus-btn">-</button>
-                    <input type="number" value="1" min="1" class="quantity-input" id="quantity-val">
-                    <button class="quantity-btn plus-btn">+</button>
-                </div>
-                <button class="add-to-cart" data-product-id="{{item.id}}" id="add-cart">Add to Cart</button>
+            <div class="profile-item">
+                <span class="pi-label">Email</span>
+                <span class="pi-value">{{ user.email|default:"—" }}</span>
             </div>
-            <!-- Cart message container -->
-            <div id="cart-message" style="display: none;"></div>
+            <div class="profile-item">
+                <span class="pi-label">Member Since</span>
+                <span class="pi-value">{{ user.date_joined|date:'M j, Y' }}</span>
+            </div>
+            <div class="profile-item">
+                <span class="pi-label">Total Orders</span>
+                <span class="pi-value">{{ stats.0.value }}</span>
+            </div>
+            <div class="quick-actions">
+                <a href="{% url 'one' %}" class="qa-btn qa-shop">🛍 Shop Now</a>
+                <a href="{% url 'cart_summary' %}" class="qa-btn qa-cart">🛒 My Cart</a>
+            </div>
+        </div>
+
+        <!-- Orders -->
+        <div class="orders-card">
+            <div class="card-title">📦 Recent Orders</div>
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in recent_orders %}
+                    <tr>
+                        <td class="order-id">#{{ order.order_number }}</td>
+                        <td class="order-date">{{ order.order_date|date:'M d, Y' }}</td>
+                        <td><span class="status-badge status-{{ order.status }}">{{ order.status }}</span></td>
+                        <td class="order-amount">₹{{ order.total_amount }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="empty-orders">No orders yet. Start shopping! 🛒</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script>
-    // Quantity buttons functionality
-    $(document).ready(function() {
-        // Plus button click
-        $('.plus-btn').click(function() {
-            var currentVal = parseInt($('#quantity-val').val());
-            $('#quantity-val').val(currentVal + 1);
-        });
-        
-        // Minus button click
-        $('.minus-btn').click(function() {
-            var currentVal = parseInt($('#quantity-val').val());
-            if (currentVal > 1) {
-                $('#quantity-val').val(currentVal - 1);
-            }
-        });
-        
-        // Add to cart button click
-        $('#add-cart').click(function(e) {
-            e.preventDefault();
-            
-            var productId = $(this).data('product-id');
-            var quantity = $('#quantity-val').val();
-            
-            $.ajax({
-                type: 'POST',
-                url: '{% url "cart_add" %}',
-                data: {
-                    product_id: productId,
-                    quantity: quantity,
-                    csrfmiddlewaretoken: '{{ csrf_token }}',
-                    action: 'post'
-                },
-                success: function(response) {
-                    console.log("Cart updated:", response);
-                    
-                    // Show success message
-                    $('#cart-message').html('<div class="success-message">Product "' + response.product_name + '" added to cart successfully!</div>');
-                    $('#cart-message').show();
-                    
-                    // Hide message after 3 seconds
-                    setTimeout(function() {
-                        $('#cart-message').fadeOut('slow');
-                    }, 3000);
-                },
-                error: function(xhr, errmsg, err) {
-                    console.log("Error:", errmsg);
-                    
-                    // Show error message
-                    $('#cart-message').html('<div class="error-message">Failed to add item to cart. Please try again.</div>');
-                    $('#cart-message').show();
-                }
-            });
-        });
-    });
-</script>
 {% endblock %}

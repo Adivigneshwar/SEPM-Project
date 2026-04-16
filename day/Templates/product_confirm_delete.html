@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .del-page {
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
+    .del-card {
+        width: 100%;
+        max-width: 480px;
+        background: white;
+        border-radius: 28px;
+        padding: 48px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+        animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes popIn {
+        from { opacity: 0; transform: scale(0.92); }
+        to   { opacity: 1; transform: scale(1); }
+    }
+    .del-icon {
+        font-size: 52px;
+        margin-bottom: 20px;
+    }
+    .del-card h2 {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 12px;
+    }
+    .del-card p {
+        color: #64748b;
+        font-size: 15px;
+        margin-bottom: 32px;
+        line-height: 1.6;
+    }
+    .del-card strong { color: #0f172a; }
+    .btn-group { display: flex; gap: 12px; }
+    .btn-cancel {
+        flex: 1;
+        padding: 14px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-cancel:hover { background: #e2e8f0; }
+    .btn-confirm {
+        flex: 1;
+        padding: 14px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+        font-weight: 700;
+        font-size: 15px;
+        border: none;
+        cursor: pointer;
+        font-family: 'Inter', sans-serif;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 14px rgba(239,68,68,0.35);
+    }
+    .btn-confirm:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(239,68,68,0.45);
+    }
+</style>
+
+<div class="del-page">
+    <div class="del-card">
+        <div class="del-icon">🗑️</div>
+        <h2>Delete Product?</h2>
+        <p>You are about to permanently delete <strong>{{ product.title }}</strong>. This action cannot be undone.</p>
+        <form method="POST">
+            {% csrf_token %}
+            <div class="btn-group">
+                <a href="{% url 'owner_dashboard' %}" class="btn-cancel">Cancel</a>
+                <button type="submit" class="btn-confirm">Yes, Delete</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

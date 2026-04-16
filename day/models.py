@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 class Cate(models.Model):
     name= models.CharField(max_length=100)
@@ -7,10 +8,11 @@ class Cate(models.Model):
 class Post(models.Model):
     title = models.CharField(max_length=100)
     content = models.TextField()
-    img_url = models.URLField(null=True)
+    img_url = models.ImageField(upload_to='products/', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     cate = models.ForeignKey(Cate, on_delete=models.CASCADE)
     price = models.DecimalField(max_digits=10, decimal_places=2)
+    inventory = models.PositiveIntegerField(default=10)
 
     def __str__(self):
         return self.title
@@ -25,83 +27,33 @@ class Post(models.Model):
 
     def __str__(self) :
         return self.title
-class Cart:
-    """
-    A cart class to handle shopping cart operations
-    """
-    def __init__(self, request):
-        """
-        Initialize the cart
-        """
-        self.session = request.session
-        cart = self.session.get('cart')
-        
-        # If user is starting a new session
-        if not cart:
-            cart = self.session['cart'] = {}
-            
-        self.cart = cart
-    
-    def add(self, product, quantity=1, update_quantity=False):
-        """
-        Add a product to the cart or update its quantity
-        """
-        product_id = str(product.id)
-        
-        if product_id not in self.cart:
-            self.cart[product_id] = {
-                'quantity': 0, 
-                'price': str(product.price),
-                'name': product.name
-            }
-        
-        if update_quantity:
-            self.cart[product_id]['quantity'] = quantity
-        else:
-            self.cart[product_id]['quantity'] += quantity
-            
-        self.save()
-    
-    def save(self):
-        """
-        Mark the session as modified to ensure it gets saved
-        """
-        self.session.modified = True
-    
-    def remove(self, product):
-        """
-        Remove a product from the cart
-        """
-        product_id = str(product.id)
-        
-        if product_id in self.cart:
-            del self.cart[product_id]
-            self.save()
-    
-    def __iter__(self):
-        """
-        Iterate over the items in the cart and get the products from the database
-        """
-        product_ids = self.cart.keys()
-        
-        for product_id in product_ids:
-            yield self.cart[product_id]
-    
-    def __len__(self):
-        """
-        Count all items in the cart
-        """
-        return sum(item['quantity'] for item in self.cart.values())
-    
-    def get_total_price(self):
-        """
-        Calculate the total cost of items in the cart
-        """
-        return sum(float(item['price']) * item['quantity'] for item in self.cart.values())
-    
-    def clear(self):
-        """
-        Clear the cart
-        """
-        del self.session['cart']
-        self.save()
+
+class Order(models.Model):
+    STATUS_CHOICES = [
+        ('Pending', 'Pending'),
+        ('Shipped', 'Shipped'),
+        ('Delivered', 'Delivered'),
+        ('Cancelled', 'Cancelled'),
+    ]
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    order_number = models.CharField(max_length=30, unique=True)
+    customer_name = models.CharField(max_length=100)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Pending')
+    total_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    items_count = models.PositiveIntegerField(default=1)
+    order_date = models.DateField()
+    delivery_date = models.DateField(null=True, blank=True)
+
+    def __str__(self):
+        return self.order_number
+
+class CartItem(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    product = models.ForeignKey(Post, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField(default=1)
+    added_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.product.title}"
+
